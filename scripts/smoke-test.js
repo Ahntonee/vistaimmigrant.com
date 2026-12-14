@@ -49,6 +49,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     ok(r.status === 200, `GET ${p} → 200`, r.status);
     ok(r.text.includes(DISC), `  disclaimer in footer of ${p}`);
     ok(!/placeholder|before launch|please have (this|these)|please replace|lorem ipsum|\bTODO\b/i.test(r.text.replace(/<script[\s\S]*?<\/script>/g, '')), `  no internal notes visible on ${p}`);
+    ok(!/Latoya|Stephenson|\bshe\b|\bher\b|abogada/i.test(r.text.replace(/<script[\s\S]*?<\/script>/g, "")), `  no outdated attorney name or gendered wording on ${p}`);
     ok(!/suite|206\s?B/i.test(r.text), `  no suite number on ${p}`);
     ok(r.text.includes('100 E Linton Blvd'), `  address on ${p}`);
   }
@@ -180,7 +181,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   r = await a.post('/admin/content/home', { ...hp({ _csrf: t }), 'home.hero_image': 'javascript:alert(1)', 'home.hero_image_alt': 'x' });
   ok(r.status === 422, 'hero image with an unsafe URL is rejected');
   t = await a.token('/admin/content/home');
-  r = await a.post('/admin/content/home', { ...hp({ _csrf: t }), 'home.hero_image': '/uploads/hero-test.webp', 'home.hero_image_alt': 'Attorney at her desk' });
+  r = await a.post('/admin/content/home', { ...hp({ _csrf: t }), 'home.hero_image': '/uploads/hero-test.webp', 'home.hero_image_alt': 'Attorney at a desk' });
   ok(r.status === 302, 'hero image saved from the dashboard');
   ok((await c.get('/')).text.includes('/uploads/hero-test.webp'), 'home hero uses the image set in the dashboard');
   ok(!(await c.get('/')).text.includes('attorney-placeholder.svg'), 'placeholder is replaced once an image is set');
